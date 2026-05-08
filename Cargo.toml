@@ -1,0 +1,33 @@
+[package]
+name = "bento-kit"
+# Local dev version. The release workflow stamps this from the pushed git tag
+# (see .github/workflows/release.yml) before running `cargo publish`.
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+authors = ["imcooder <imcooder@gmail.com>"]
+license = "MIT OR Apache-2.0"
+description = "A bento box of common Rust utilities: id generation, timing, masking"
+repository = "https://github.com/imcooder/bento-kit-rs"
+documentation = "https://docs.rs/bento-kit"
+homepage = "https://github.com/imcooder/bento-kit-rs"
+readme = "README.md"
+keywords = ["utility", "uuid", "nanoid", "mask", "profiler"]
+categories = ["development-tools", "rust-patterns"]
+
+[features]
+default = ["id", "time", "mask"]
+full = ["id", "time", "mask"]
+id = ["dep:uuid", "dep:nanoid", "dep:rand"]
+time = ["dep:chrono"]
+mask = []
+
+[dependencies]
+uuid = { version = "1", optional = true, features = ["v4", "v7"] }
+nanoid = { version = "0.4", optional = true }
+rand = { version = "0.8", optional = true }
+chrono = { version = "0.4", optional = true, default-features = false, features = ["clock"] }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
