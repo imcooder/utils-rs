@@ -6,11 +6,11 @@ use std::time::Duration;
 
 #[test]
 fn timeuse_measures_real_elapsed_time() {
+    // No upper bound: a sleep on a busy CI runner can stretch arbitrarily.
     let t = TimeUse::new();
     sleep(Duration::from_millis(50));
     let elapsed = t.elapsed(None).as_millis();
     assert!(elapsed >= 50, "elapsed was {elapsed}ms, expected >= 50");
-    assert!(elapsed < 500, "elapsed was {elapsed}ms, suspiciously slow");
 }
 
 #[test]

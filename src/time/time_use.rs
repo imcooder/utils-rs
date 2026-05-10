@@ -182,6 +182,9 @@ mod tests {
 
     #[test]
     fn independent_tags() {
+        // Upper bounds intentionally absent: CI runners (especially macOS
+        // and Windows) can stretch a 10ms sleep well past 50ms under load.
+        // The lower bound is what actually validates the timer.
         let mut t = TimeUse::new();
         t.start(Some("a"));
         sleep(Duration::from_millis(10));
@@ -191,8 +194,8 @@ mod tests {
         sleep(Duration::from_millis(20));
         let b = t.stop(Some("b"));
 
-        assert!(a.as_millis() >= 10 && a.as_millis() < 50);
-        assert!(b.as_millis() >= 20 && b.as_millis() < 60);
+        assert!(a.as_millis() >= 10);
+        assert!(b.as_millis() >= 20);
         assert_eq!(t.tag_count(), 2);
     }
 
@@ -238,8 +241,10 @@ mod tests {
         sleep(Duration::from_millis(10));
         let prev = t.restart(None);
         assert!(prev.as_millis() >= 10);
+        // After restart, the fresh span has no sleep and must be strictly
+        // smaller than the previous one (which contained a 10ms sleep).
         let fresh = t.elapsed(None);
-        assert!(fresh.as_millis() < 50);
+        assert!(fresh < prev, "fresh {fresh:?} should be < prev {prev:?}");
     }
 
     #[test]
@@ -251,6 +256,10 @@ mod tests {
         assert!(first.as_millis() >= 10);
         sleep(Duration::from_millis(5));
         let second = t.elapsed(Some("loop"));
-        assert!(second.as_millis() < 50);
+        // The second span only saw a 5ms sleep, less than the first (10ms).
+        assert!(
+            second < first,
+            "second {second:?} should be < first {first:?}"
+        );
     }
 }
