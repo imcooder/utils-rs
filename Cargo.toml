@@ -23,7 +23,9 @@ time = ["dep:chrono"]
 mask = []
 
 [dependencies]
-uuid = { version = "1", optional = true, features = ["v4", "v7"] }
+# uuid pinned to <1.12 so it stays on getrandom 0.2.x; uuid 1.12+ pulls
+# getrandom 0.4 which requires Rust 1.85+ (edition 2024).
+uuid = { version = ">=1, <1.12", optional = true, features = ["v4", "v7"] }
 nanoid = { version = "0.4", optional = true }
 rand = { version = "0.8", optional = true }
 chrono = { version = "0.4", optional = true, default-features = false, features = ["clock"] }

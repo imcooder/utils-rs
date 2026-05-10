@@ -34,9 +34,9 @@ jobs:
           grep -E '^version =' Cargo.toml
 
       - name: cargo test (sanity)
-        run: cargo test --all-features
+        run: cargo test --locked --all-features
 
       - name: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish --all-features --allow-dirty
+        run: cargo publish --locked --all-features --allow-dirty

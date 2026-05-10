@@ -134,17 +134,29 @@ pub fn parse_user_id(user_id: &str) -> Option<UserId> {
 mod tests {
     use super::*;
 
+    // The session prefix is process-global, so any tests that touch
+    // `set_session_prefix` must run serially against each other. cargo
+    // runs tests in parallel by default; this mutex serializes them.
+    fn prefix_test_lock() -> &'static Mutex<()> {
+        static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+        LOCK.get_or_init(|| Mutex::new(()))
+    }
+
+    fn lock_prefix_state<'a>() -> std::sync::MutexGuard<'a, ()> {
+        // Recover from poisoning so a panic in one test doesn't cascade.
+        prefix_test_lock().lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     #[test]
     fn session_id_default_prefix_shape() {
-        // Note: tests share process state; avoid set_session_prefix here so
-        // we don't poison expectations for other tests.
+        let _g = lock_prefix_state();
         let sid = generate_session_id();
         assert!(sid.len() >= SESSION_PREFIX_DEFAULT_LEN + 13 + SESSION_ID_RANDOM_SUFFIX_LEN);
     }
 
     #[test]
     fn session_id_with_custom_prefix() {
-        // Use a unique prefix per test to be tolerant of execution order.
+        let _g = lock_prefix_state();
         set_session_prefix("test_prefix_alpha");
         let sid = generate_session_id();
         assert!(sid.starts_with("test_prefix_alpha"));
@@ -152,7 +164,7 @@ mod tests {
 
     #[test]
     fn session_id_empty_prefix_is_ignored() {
-        // Set a known prefix first, then try to overwrite with empty.
+        let _g = lock_prefix_state();
         set_session_prefix("known_prefix_beta");
         set_session_prefix("");
         let sid = generate_session_id();
